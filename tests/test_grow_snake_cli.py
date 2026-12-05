@@ -76,6 +76,26 @@ class CommandLineTests(unittest.TestCase):
                     self.assertEqual(completed.stdout, "")
                     self.assertEqual(path.read_bytes(), original_bytes)
 
+    def test_invalid_second_theme_leaves_both_originals_unchanged(self):
+        source = svg([
+            (0, 0, "c1"), (16, 0, ""),
+            (0, 16, ""), (16, 16, ""),
+        ]).encode()
+        invalid = b"<svg"
+        with tempfile.TemporaryDirectory() as directory:
+            light = Path(directory) / "light.svg"
+            dark = Path(directory) / "dark.svg"
+            light.write_bytes(source)
+            dark.write_bytes(invalid)
+
+            completed = self.run_renderer(light, dark)
+
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("ParseError", completed.stderr)
+            self.assertEqual(light.read_bytes(), source)
+            self.assertEqual(dark.read_bytes(), invalid)
+            self.assertEqual(completed.stdout, "")
+
 
 if __name__ == "__main__":
     unittest.main()

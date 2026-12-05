@@ -148,8 +148,12 @@ def build(source, seed=None, rounds=4):
 
 if __name__ == '__main__':
     seed = random.SystemRandom().getrandbits(64)
+    rendered = []
     for name in sys.argv[1:]:
         path = Path(name)
         result, stats = build(path.read_text(), seed=seed)
+        rendered.append((path, result, stats))
+    # Finish rendering every input before overwriting any source file.
+    for path, result, stats in rendered:
         path.write_text(result)
         print(f'{path.name}: {stats}')

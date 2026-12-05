@@ -8,13 +8,12 @@ It uses only the Python standard library. Run checks from the repository root:
 python3 -m unittest discover -s tests -v
 ```
 
-The six tests cover complete grids, legitimate partial edge weeks, missing
+The tests cover complete grids, legitimate partial edge weeks, missing
 interior cells, duplicate coordinates, and the command-line interface. The CLI
 checks use temporary SVG files to verify shared routes across two themes,
-reported output statistics, and preservation of a rejected input file's bytes.
-These synthetic checks do not fetch the current GitHub calendar or publish
-artwork. The rejected-file check does not promise all-or-nothing processing of
-multiple files: the CLI processes each argument in order.
+reported output statistics, and preservation of every input file's bytes when
+an input is rejected. These synthetic checks do not fetch the current GitHub
+calendar or publish artwork.
 
 ## Transforming local copies
 
@@ -22,6 +21,10 @@ The command-line interface **overwrites every input file in place**. Work only
 on disposable copies of fresh generator output, not on tracked artwork or the
 already transformed SVGs from the `output` branch. Transformed SVGs are not
 valid inputs for a second transformation.
+
+The CLI renders every input before writing any files, so a read, validation, or
+rendering error leaves all input files unchanged. Writes are not a transaction:
+a write error can still leave earlier files updated.
 
 ```bash
 python3 scripts/grow_snake.py /tmp/snake-light-copy.svg /tmp/snake-dark-copy.svg
