@@ -53,6 +53,29 @@ class CommandLineTests(unittest.TestCase):
                     self.assertIn(f"--c1:{color}", root.find(f"{SVG}style").text)
             self.assertEqual(routes[0], routes[1], "both themes must use the invocation's shared seed")
 
+    def test_mismatched_calendars_leave_both_themes_unchanged(self):
+        light_source = svg([
+            (0, 0, "c1"), (16, 0, ""),
+            (0, 16, ""), (16, 16, ""),
+        ]).encode()
+        dark_source = svg([
+            (0, 0, ""), (16, 0, "c1"),
+            (0, 16, ""), (16, 16, ""),
+        ]).encode()
+        with tempfile.TemporaryDirectory() as directory:
+            light = Path(directory) / "light.svg"
+            dark = Path(directory) / "dark.svg"
+            light.write_bytes(light_source)
+            dark.write_bytes(dark_source)
+
+            completed = self.run_renderer(light, dark)
+
+            self.assertNotEqual(completed.returncode, 0)
+            self.assertIn("dark.svg: contribution calendar differs from light.svg", completed.stderr)
+            self.assertEqual(completed.stdout, "")
+            self.assertEqual(light.read_bytes(), light_source)
+            self.assertEqual(dark.read_bytes(), dark_source)
+
     def test_invalid_input_fails_without_overwriting_that_file(self):
         cases = {
             "malformed": ("<svg", "ParseError"),

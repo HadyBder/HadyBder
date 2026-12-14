@@ -30,10 +30,12 @@ a write error can still leave earlier files updated.
 python3 scripts/grow_snake.py /tmp/snake-light-copy.svg /tmp/snake-dark-copy.svg
 ```
 
-Those two files must already exist and contain fresh contribution-grid SVGs.
-The script chooses one random seed for the invocation, so both themes share
-the same routes, and renders four scenes per loop by default. It prints food
-count, scene count, final length, and duration for each file.
+Those two files must already exist and contain fresh contribution-grid SVGs
+for the same calendar snapshot. Palette colors can differ, but if cell
+positions or contribution levels do not match, the CLI exits without writing
+either file. The script shares one random seed across the themes, so their
+routes match, and renders four scenes per loop by default. It prints food count,
+scene count, final length, and duration for each file.
 
 For repeatable debugging, import `build(source, seed=7, rounds=1)` from
 `scripts.grow_snake`. It returns `(svg_text, stats)` without writing a file.

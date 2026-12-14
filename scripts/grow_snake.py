@@ -54,7 +54,7 @@ def random_route(xs, ys, rng):
     raise ValueError('Could not find a randomized route with clear entry and exit')
 
 
-def build(source, seed=None, rounds=4):
+def parse_calendar(source):
     root = ET.fromstring(source)
     css = ''.join(e.text or '' for e in root if e.tag.endswith('style'))
     variables = re.search(r':root\{([^}]+)\}', css).group(1)
@@ -72,6 +72,14 @@ def build(source, seed=None, rounds=4):
             cells[point] = next((levels[c] for c in classes if c in levels), None)
     if not cells:
         raise ValueError('No contribution cells found; refusing to replace artwork')
+    return root, variables, cells
+
+
+def build(source, seed=None, rounds=4):
+    return render_calendar(*parse_calendar(source), seed=seed, rounds=rounds)
+
+
+def render_calendar(root, variables, cells, seed=None, rounds=4):
     xs = sorted({x for x, _ in cells})
     ys = sorted({y for _, y in cells})
     assert all(b-a == 16 for a,b in zip(xs,xs[1:]))
@@ -149,9 +157,15 @@ def build(source, seed=None, rounds=4):
 if __name__ == '__main__':
     seed = random.SystemRandom().getrandbits(64)
     rendered = []
+    first_path, first_calendar = None, None
     for name in sys.argv[1:]:
         path = Path(name)
-        result, stats = build(path.read_text(), seed=seed)
+        root, variables, cells = parse_calendar(path.read_text())
+        result, stats = render_calendar(root, variables, cells, seed=seed)
+        if first_calendar is None:
+            first_path, first_calendar = path, cells
+        elif cells != first_calendar:
+            sys.exit(f'{path.name}: contribution calendar differs from {first_path.name}')
         rendered.append((path, result, stats))
     # Finish rendering every input before overwriting any source file.
     for path, result, stats in rendered:
