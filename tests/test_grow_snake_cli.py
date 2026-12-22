@@ -14,9 +14,10 @@ SVG = "{http://www.w3.org/2000/svg}"
 
 
 class CommandLineTests(unittest.TestCase):
-    def run_renderer(self, *paths):
+    def run_renderer(self, *paths, optimize=False):
+        flags = ["-O"] if optimize else []
         return subprocess.run(
-            [sys.executable, str(SCRIPT), *(str(path) for path in paths)],
+            [sys.executable, *flags, str(SCRIPT), *(str(path) for path in paths)],
             capture_output=True, text=True, timeout=15, check=False,
         )
 
@@ -98,6 +99,21 @@ class CommandLineTests(unittest.TestCase):
                     self.assertIn(error, completed.stderr)
                     self.assertEqual(completed.stdout, "")
                     self.assertEqual(path.read_bytes(), original_bytes)
+
+    def test_optimized_python_rejects_invalid_grid_spacing_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "calendar.svg"
+            for dx, dy in [(17, 16), (16, 32)]:
+                with self.subTest(dx=dx, dy=dy):
+                    source = svg([
+                        (0, 0, "c1"), (dx, 0, ""),
+                        (0, dy, ""), (dx, dy, ""),
+                    ]).encode()
+                    path.write_bytes(source)
+                    completed = self.run_renderer(path, optimize=True)
+                    self.assertNotEqual(completed.returncode, 0)
+                    self.assertIn("16-pixel spacing", completed.stderr)
+                    self.assertEqual(path.read_bytes(), source)
 
     def test_invalid_second_theme_leaves_both_originals_unchanged(self):
         source = svg([
