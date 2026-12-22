@@ -82,8 +82,9 @@ def build(source, seed=None, rounds=4):
 def render_calendar(root, variables, cells, seed=None, rounds=4):
     xs = sorted({x for x, _ in cells})
     ys = sorted({y for _, y in cells})
-    assert all(b-a == 16 for a,b in zip(xs,xs[1:]))
-    assert all(b-a == 16 for a,b in zip(ys,ys[1:]))
+    for axis, coordinates in (("x", xs), ("y", ys)):
+        if any(b - a != 16 for a, b in zip(coordinates, coordinates[1:])):
+            raise ValueError(f"Contribution grid requires 16-pixel spacing on the {axis} axis")
     expected_cells = {(x, y) for x in xs for y in ys}
     missing = expected_cells - set(cells)
     interior_missing = {(x, y) for x, y in missing if x not in (xs[0], xs[-1])}
