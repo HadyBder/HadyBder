@@ -54,6 +54,13 @@ def random_route(xs, ys, rng):
     raise ValueError('Could not find a randomized route with clear entry and exit')
 
 
+def cell_center(node, axis):
+    coordinate = float(node.get(axis))
+    if not coordinate.is_integer():
+        raise ValueError(f"Non-integer {axis} coordinate in contribution grid: {coordinate}")
+    return int(coordinate) + 6
+
+
 def parse_calendar(source):
     root = ET.fromstring(source)
     css = ''.join(e.text or '' for e in root if e.tag.endswith('style'))
@@ -63,7 +70,7 @@ def parse_calendar(source):
     for node in root.iter():
         classes = node.get('class', '').split()
         if node.tag.endswith('rect') and 'c' in classes:
-            point = (int(float(node.get('x'))) + 6, int(float(node.get('y'))) + 6)
+            point = (cell_center(node, "x"), cell_center(node, "y"))
             if point in cells:
                 raise ValueError(
                     f'Duplicate contribution cell at {point}; '
