@@ -23,7 +23,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_two_themes_share_routes_and_report_written_artwork(self):
         source = svg([
-            (0, 0, "c1"), (16, 0, ""),
+            (0, 0, "c1"), (16.0, 0, ""),
             (0, 16, ""), (16, 16, ""),
         ])
         with tempfile.TemporaryDirectory() as directory:
@@ -82,6 +82,8 @@ class CommandLineTests(unittest.TestCase):
             "malformed": ("<svg", "ParseError"),
             "empty-grid": (svg([]), "No contribution cells"),
             "duplicate": (svg([(0, 0, "c1"), (0, 0, "")]), "Duplicate contribution cell"),
+            "fractional-x": (svg([(0, 0, ""), (16.5, 0, "c1")]), "Non-integer x"),
+            "fractional-y": (svg([(0, -0.5, ""), (0, 16, "c1")]), "Non-integer y"),
             "interior-gap": (svg([
                 (0, 0, ""), (16, 0, ""), (32, 0, ""),
                 (0, 16, ""), (32, 16, ""),
